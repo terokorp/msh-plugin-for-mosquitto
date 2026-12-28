@@ -1,2 +1,6 @@
 /build/
 /out/
+/dist/
+/config/
+*.pb-c.c
+*.pb-c.h

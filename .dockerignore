@@ -1,0 +1,6 @@
+*
+!CMakeLists.txt
+!cmake/
+!protobufs/meshtastic/*.proto
+!src/
+!tests/
