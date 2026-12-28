@@ -1,0 +1,27 @@
+# Adjust the absolute module path. Set the statistics interval to 0 to disable reporting.
+plugin /usr/local/lib/libmosquitto_msh_plugin.so
+plugin_opt_msh_stats_interval 10
+plugin_opt_meshtastic_root_topic msh/#
+
+# Cap remaining hops at 0 on matching topics. Valid limits are 0 through 7.
+plugin_opt_meshtastic_hops_enabled true
+plugin_opt_meshtastic_hops_maxhops 0
+
+# Public channel names and candidate keys. Use * to match all channel names.
+plugin_opt_meshtastic_public_drop_invalid false
+plugin_opt_meshtastic_public_channels LongFast,ShortFast,EdgeFastLow
+plugin_opt_meshtastic_public_psks AQ==,WQ==
+
+# When enabled, allow only the listed Meshtastic application ports.
+plugin_opt_meshtastic_portfilter_enabled false
+plugin_opt_meshtastic_portfilter_ports 1,3,4,5,7,67,73
+
+# Allowed position precision range in bits.
+plugin_opt_meshtastic_positionfilter_enabled true
+plugin_opt_meshtastic_positionfilter_precision_min 10
+plugin_opt_meshtastic_positionfilter_precision_max 16
+
+# MeshMap reports have a separate precision range in bits.
+plugin_opt_meshtastic_meshmapfilter_enabled true
+plugin_opt_meshtastic_meshmapfilter_precision_min 10
+plugin_opt_meshtastic_meshmapfilter_precision_max 16

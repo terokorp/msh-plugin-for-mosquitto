@@ -28,36 +28,14 @@ use the [native build](#build-the-plugin-on-linux).
 
 ## Configuration
 
-The plugin disables both hop limiting and port filtering by default.
-The example below enables
-hop limiting and keeps port filtering disabled. Keep the options directly below the `plugin` directive
-so Mosquitto passes them to the correct plugin.
+Copy [msh-plugin.conf.example](msh-plugin.conf.example) to your broker's
+`include_dir` as `msh-plugin.conf`, or paste its contents into `mosquitto.conf`.
+Adjust the module path and keep the options directly below the `plugin`
+directive. Load the plugin only once and restart Mosquitto.
 
-```conf
-plugin /usr/local/lib/libmosquitto_msh_plugin.so
-plugin_opt_msh_stats_interval 10
-plugin_opt_meshtastic_root_topic msh/#
-
-plugin_opt_meshtastic_hops_enabled true
-plugin_opt_meshtastic_hops_maxhops 0
-
-plugin_opt_meshtastic_public_drop_invalid false
-plugin_opt_meshtastic_public_channels LongFast,ShortFast,EdgeFastLow
-plugin_opt_meshtastic_public_psks AQ==,WQ==
-
-plugin_opt_meshtastic_portfilter_enabled false
-plugin_opt_meshtastic_portfilter_ports 1,3,4,5,7,67,73
-
-plugin_opt_meshtastic_positionfilter_enabled true
-plugin_opt_meshtastic_positionfilter_precision_min 10
-plugin_opt_meshtastic_positionfilter_precision_max 16
-
-plugin_opt_meshtastic_meshmapfilter_enabled true
-plugin_opt_meshtastic_meshmapfilter_precision_min 10
-plugin_opt_meshtastic_meshmapfilter_precision_max 16
-```
-
-Restart Mosquitto after editing a mounted configuration.
+Hop limiting and port filtering are disabled by default. The example caps
+remaining hops at zero under `msh/#`, enables position and MeshMap precision
+checks, and leaves port filtering disabled.
 
 ### Packet handling
 
