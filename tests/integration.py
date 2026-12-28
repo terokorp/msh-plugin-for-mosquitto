@@ -50,9 +50,10 @@ def envelope(port=1, payload=b"Test", name=b"Test", key=DEFAULT_KEY, hops=7, pac
 def capped(original, limit):
     expected = bytearray(original)
     # The fixture ends its MeshPacket with hop_limit and hop_start.
-    expected[2 + original[1] - 3] = limit
-    if limit == 0:
-        expected[2 + original[1] - 1] = 0
+    end = 2 + original[1]
+    removed = original[end - 3] - limit
+    expected[end - 3] = limit
+    expected[end - 1] = original[end - 1] - removed if limit else 0
     return bytes(expected)
 
 

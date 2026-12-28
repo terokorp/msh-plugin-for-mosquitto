@@ -48,7 +48,9 @@ checks, and leaves port filtering disabled.
 3. **Limit hops on all channels.** When `hops_enabled` is true, cap existing
    hop counts at `hops_maxhops` (0 through 7). Lower counts stay unchanged.
    A zero cap also clears `hop_start` so receivers don't infer radio hops
-   from the original starting limit. Nonzero caps preserve `hop_start`.
+   from the original starting limit. For nonzero caps, the plugin reduces
+   a valid `hop_start` by the same amount as `hop_limit` so traceroute
+   preserves the number of radio hops already taken.
    Disabling this step leaves validation and public filtering active.
 4. **Select public channels.** Match the envelope's channel name against
    `public_channels`, a case-sensitive comma-separated list or `*` for all.

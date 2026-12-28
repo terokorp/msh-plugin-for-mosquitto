@@ -100,6 +100,15 @@ static void test_generated_bindings(void)
 
 int main(void)
 {
+	uint8_t direct[] = {0x0A, 0x04, 0x48, 7, 0x78, 7};
+	CHECK(meshtastic_enforce_hop_limit(direct, sizeof(direct), 1) == HOP_LIMIT_MODIFIED);
+	CHECK(direct[3] == 1 && direct[5] == 1);
+	CHECK(meshtastic_enforce_hop_limit(direct, sizeof(direct), 1) == HOP_LIMIT_UNCHANGED);
+
+	uint8_t relayed[] = {0x0A, 0x04, 0x78, 7, 0x48, 5};
+	CHECK(meshtastic_enforce_hop_limit(relayed, sizeof(relayed), 1) == HOP_LIMIT_MODIFIED);
+	CHECK(relayed[3] == 3 && relayed[5] == 1);
+
 	test_generated_bindings();
 	test_service_envelope_hop_limit_is_zeroed();
 	test_multibyte_hop_limit();

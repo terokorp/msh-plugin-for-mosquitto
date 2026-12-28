@@ -142,6 +142,16 @@ static bool read_delimited_field(
 	return true;
 }
 
+static void write_hops(uint8_t *value, size_t length, uint8_t hops)
+{
+	/* Preserve the original varint width and envelope length. */
+	for(size_t i = 0; i + 1 < length; i++){
+		value[i] = 0x80U;
+	}
+	value[length - 1] = 0;
+	value[0] |= hops;
+}
+
 static bool process_mesh_packet(
 		uint8_t *packet,
 		size_t packet_length,
@@ -157,6 +167,8 @@ static bool process_mesh_packet(
 		return false;
 	}
 	size_t offset = 0;
+	uint32_t remaining = 0, initial = 0;
+	size_t start_offset = 0, start_length = 0;
 
 	while(offset < packet_length){
 		uint32_t field_number;
@@ -171,7 +183,7 @@ static bool process_mesh_packet(
 			return false;
 		}
 
-		if(wire_type == 0 && (field_number == field->id || (limit == 0 && field_number == start->id))){
+		if(wire_type == 0 && (field_number == field->id || field_number == start->id)){
 			uint64_t hops;
 			size_t value_start;
 			size_t value_length;
@@ -187,15 +199,17 @@ static bool process_mesh_packet(
 				return false;
 			}
 
+			if(field_number == start->id && limit != 0){
+				initial = (uint32_t)hops;
+				start_offset = value_start;
+				start_length = value_length;
+				continue;
+			}
+			remaining = (uint32_t)hops;
 			if(hops > limit){
 				*changed = true;
 				if(modify){
-					for(size_t i = 0; i + 1 < value_length; i++){
-						packet[value_start + i] = 0x80U;
-					}
-					packet[value_start + value_length - 1] = 0;
-					/* Preserve the original varint width and envelope length. */
-					packet[value_start] |= limit;
+					write_hops(packet + value_start, value_length, limit);
 				}
 			}
 		}else if(!skip_field(packet, packet_length, &offset, wire_type)){
@@ -203,6 +217,10 @@ static bool process_mesh_packet(
 		}
 	}
 
+	/* Keep hop_start - hop_limit independent of the broker's reduction. */
+	if(modify && remaining > limit && initial >= remaining && initial <= 7){
+		write_hops(packet + start_offset, start_length, initial - remaining + limit);
+	}
 	return true;
 }
 
